@@ -1,5 +1,11 @@
 #ifndef STORY_CONFIG_H
 #define STORY_CONFIG_H
+// Opening cutscene: coordinates are player top-left, in world pixels.
+#define INTRO_START_X (-16.0f)
+#define INTRO_TARGET_X 56.0f
+#define INTRO_PLAYER_Y 112.0f
+#define INTRO_WALK_SPEED 32.0f
+#define INTRO_THOUGHT_TIME 3.0f
 #define DOG_HELP_INTERVAL 7.0f
 #define DOG_HELP_DAMAGE 30
 #define DOG_BODY_SIZE 12.0f

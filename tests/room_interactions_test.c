@@ -18,7 +18,7 @@ int main(void)
     assert(!p.unlockedArrows && !Projectiles_Shoot(arrows, &p));
     Projectiles_Recharge(&p, 10);
     assert(p.bowCharges == 0);
-    p.x = 92; p.y = 112;
+    p.x = 92; p.y = 92;
     float stamina = p.stamina;
     bool keys[SDL_SCANCODE_COUNT] = {0}; keys[SDL_SCANCODE_SPACE] = true;
     if (Room_Interact(&s, &p)) p.attackWasDown = true;
@@ -30,7 +30,7 @@ int main(void)
     Room_Update(&s, &p, 1);
     assert(!Player_HasArrow(&p, ARROW_NORMAL));
     assert(Room_Interact(&s, &p) && Player_HasArrow(&p, ARROW_NORMAL));
-    p.x = 92; p.y = 112;
+    p.x = 92; p.y = 92;
     assert(!Player_HasArrow(&p, ARROW_FIRE));
     BowInput input = {0};
     BowInput_Press(&input, 0); BowInput_Update(&input, &p, 500);
@@ -76,7 +76,7 @@ int main(void)
     door = Stage_DoorBox(STAGE_TOP, 0.5f); p.x = door.x; p.y = door.y;
     Stage_Update(&s, &p, &enemies, arrows, shots, &effect);
     assert(s.index == STAGE_REWARD_ROOM);
-    p.x = 152; p.y = 167;
+    p.x = 152; p.y = 147;
     assert(Room_Interact(&s, &p) && s.checkpointStage == STAGE_REWARD_ROOM);
     p.x = 92; p.y = 87;
     assert(Room_Interact(&s, &p));
@@ -95,7 +95,7 @@ int main(void)
     Room_Update(&s, &p, 1);
     assert(p.hp == 0 && s.rooms[s.index].chests[1].blastTimer > 0);
     Stage_Respawn(&s, &p, &enemies, arrows, shots, &effect);
-    assert(s.index == STAGE_REWARD_ROOM && p.x == 152 && p.y == 167);
+    assert(s.index == STAGE_REWARD_ROOM && p.x == 152 && p.y == 147);
     assert(Player_HasArrow(&p, ARROW_FIRE));
     assert(s.rooms[s.index].chests[0].state == CHEST_COLLECTED);
     assert(s.rooms[s.index].chests[1].state == CHEST_COLLECTED);
@@ -129,6 +129,28 @@ int main(void)
         SDL_FRect body = Player_Body(&p);
         assert(!Ghoul_Overlaps(body, box)); // Touching edges is allowed; penetration is not.
     }
+    // Checkpoints block high-speed movement on both axes and remain reachable.
+    const RoomDefinition *beforeBoss=&roomDefinitions[STAGE_COFFIN_ROOM-1];
+    assert(beforeBoss->checkpoint);
+    box=Room_CheckpointBody(beforeBoss);
+    p.x=box.x+80;p.y=box.y;
+    Room_BlockMovement(beforeBoss,&p,box.x-80,box.y);
+    assert(p.x==box.x-PLAYER_HITBOX_SIZE-PLAYER_HITBOX_OFFSET);
+    p.x=box.x-80;
+    Room_BlockMovement(beforeBoss,&p,box.x+80,box.y);
+    assert(p.x==box.x+box.w-PLAYER_HITBOX_OFFSET);
+    p.x=box.x;p.y=box.y+80;
+    Room_BlockMovement(beforeBoss,&p,box.x,box.y-80);
+    assert(p.y==box.y-PLAYER_HITBOX_SIZE-PLAYER_HITBOX_OFFSET);
+    p.y=box.y-80;
+    Room_BlockMovement(beforeBoss,&p,box.x,box.y+80);
+    assert(p.y==box.y+box.h-PLAYER_HITBOX_OFFSET);
+    assert(Room_Near(&p,beforeBoss->checkpointX,beforeBoss->checkpointY));
+    s.index=STAGE_COFFIN_ROOM-1;
+    assert(Room_Interact(&s,&p));
+    Stage_Respawn(&s,&p,&enemies,arrows,shots,&effect);
+    assert(s.index==STAGE_COFFIN_ROOM-1);
+    assert(!Ghoul_Overlaps(Player_Body(&p),box));
     puts("Checkpoint, unlock, chest, trap, respawn and boss gate tests passed");
     return 0;
 }

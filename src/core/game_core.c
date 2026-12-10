@@ -65,7 +65,7 @@ void Game_Update(Player *player, const bool *keyboardState, float deltaTime)
             player->isSprinting = false;
     } else if (!actionBusy) {
         player->stamina = fminf(player->maxStamina,
-            player->stamina + PLAYER_STAMINA_REGEN * deltaTime);
+            player->stamina + player->staminaRegen * deltaTime);
     }
 
     if (player->isShooting)

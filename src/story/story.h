@@ -9,7 +9,7 @@
 #include "assets/sprites/cutcene/dungeon entrance.h"
 #include "assets/sprites/cutcene/space.h"
 typedef enum {
-    STORY_NORMAL,STORY_RESCUE,STORY_RETURN,STORY_EXIT_WALK,STORY_DEATH,STORY_DOG_APPROACH,
+    STORY_NORMAL,STORY_RESCUE,STORY_RETURN,STORY_INTRO_WALK,STORY_INTRO_THOUGHT,STORY_EXIT_WALK,STORY_DEATH,STORY_DOG_APPROACH,
     STORY_FADE,STORY_SLIDES,STORY_EPILOGUE,STORY_SKY,STORY_WHITE
 } StoryMode;
 typedef struct {
@@ -29,7 +29,18 @@ static inline float Story_Duration(const uint32_t *times,int count) {
     float t=0;for(int i=0;i<count;++i)t+=times[i]/1000.0f;return t;
 }
 static inline void Story_Enter(Story *s,StoryMode mode) { s->mode=mode;s->timer=0; }
-static inline bool Story_Locked(const Story *s) { return s->mode>=STORY_EXIT_WALK || s->mode==STORY_RESCUE; }
+static inline bool Story_Opening(const Story *s) {
+    return s->mode==STORY_INTRO_WALK || s->mode==STORY_INTRO_THOUGHT;
+}
+static inline bool Story_Locked(const Story *s) { return s->mode>=STORY_EXIT_WALK || s->mode==STORY_RESCUE || Story_Opening(s); }
+static inline void Story_BeginOpening(Story *s,Player *p) {
+    *s=(Story){.mode=STORY_INTRO_WALK};
+    p->x=INTRO_START_X;p->y=INTRO_PLAYER_Y;
+    p->direction=PLAYER_RIGHT;p->facingLeft=false;
+    p->aimX=1;p->aimY=0;
+    p->isAttacking=p->isCharging=p->isShooting=p->isSprinting=false;
+    p->isMoving=true;p->currentFrame=0;p->animTimer=0;p->chargeTimer=0;
+}
 static inline float Story_TimeScale(const Story *s) {
     return s->mode==STORY_RESCUE && s->rescueStep>=2?RESCUE_PARRY_TIME_SCALE:1.0f;
 }
@@ -71,6 +82,24 @@ static inline void Story_Update(Story *s,StageProgress *stage,Player *p,EnemyGro
     dt*=Story_TimeScale(s);
     s->clock+=dt;s->timer+=dt;s->dogMoving=false;
     bool press=keys[SDL_SCANCODE_SPACE] && !s->spaceDown;s->spaceDown=keys[SDL_SCANCODE_SPACE];
+    if(Story_Opening(s)) {
+        p->isAttacking=p->isCharging=p->isShooting=p->isSprinting=false;
+        p->attackWasDown=keys[SDL_SCANCODE_SPACE];
+        if(s->mode==STORY_INTRO_WALK) {
+            p->x=fminf(INTRO_TARGET_X,p->x+INTRO_WALK_SPEED*dt);
+            p->y=INTRO_PLAYER_Y;p->direction=PLAYER_RIGHT;p->facingLeft=false;
+            p->isMoving=true;p->currentFrame=(int)(s->timer/0.12f)%4;
+            if(p->x>=INTRO_TARGET_X) {
+                p->isMoving=false;p->currentFrame=0;Story_Enter(s,STORY_INTRO_THOUGHT);
+            }
+        } else if(s->timer>=INTRO_THOUGHT_TIME) {
+            p->isMoving=false;p->currentFrame=0;p->animTimer=0;
+            p->moveWasDown=p->sprintButton=0;
+            for(int i=0;i<4;++i) p->tapRemaining[i]=0;
+            Story_Enter(s,STORY_NORMAL);
+        }
+        return;
+    }
     FleshCoffin *c=&g->coffin;
     if(s->mode==STORY_NORMAL && c->active && c->rescueRequested) Story_BeginRescue(s,p,c);
     if(s->mode==STORY_RESCUE) {
@@ -229,6 +258,20 @@ static inline void Story_DrawCharacter(SDL_Renderer *r,float x,float y,const uin
     King_DrawPixels(r,x,y,pixels,16,16,0,false);
 }
 static inline void Story_Draw(Story *s,StoryArt *art,SDL_Renderer *r,const Player *p) {
+    if(Story_Opening(s)) {
+        if(s->mode==STORY_INTRO_THOUGHT) {
+            float cx=p->x+ACTOR_HALF_SIZE,top=p->y-44;
+            SDL_SetRenderDrawColor(r,185,178,165,255);
+            SDL_FRect outline[3]={{cx-18,top+4,36,24},{cx-14,top,28,32},{cx-2,top+33,5,5}};
+            SDL_RenderFillRects(r,outline,3);
+            SDL_SetRenderDrawColor(r,255,252,242,255);
+            SDL_FRect fill[4]={{cx-16,top+5,32,22},{cx-12,top+2,24,28},
+                {cx-1,top+34,3,3},{cx+3,top+40,2,2}};
+            SDL_RenderFillRects(r,fill,4);
+            Story_DrawCharacter(r,cx,top+16,dog_idle_stand_noblood[0],false);
+        }
+        return;
+    }
     if(s->mode>=STORY_DEATH) {
         if(s->mode==STORY_SLIDES) {
             float blend=fminf(5,s->timer/ENDING_SLIDES_TIME*5);int frame=(int)blend;

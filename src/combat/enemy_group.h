@@ -5,7 +5,7 @@
 #include "src/enemies/flesh_coffin.h"
 #include "src/enemies/goblin.h"
 #include "src/enemies/slime.h"
-#define FLESH_SLIME_DUST_SPACING 12.0f
+#define FLESH_SLIME_DUST_SPACING 240.0f // 20x spacing: approximately 5% of the previous trail density.
 #define ENEMY_TARGET_CAPACITY (ENEMY_TYPE_CAPACITY * 3 + 5)
 
 typedef struct { int damageLeft, ticksLeft; float timer; } EnemyBurn;
@@ -15,6 +15,8 @@ typedef struct {
     FleshSlime slimes[ENEMY_TYPE_CAPACITY];
     EyeParasite eyes[ENEMY_TYPE_CAPACITY];
     int ghoulCount, slimeCount, eyeCount;
+    bool soulClaimed[3][ENEMY_TYPE_CAPACITY];
+    bool kingSoulClaimed, coffinSoulClaimed;
     EnemyBurn burns[6][ENEMY_TYPE_CAPACITY];
     ArrowExplosion explosions[MAX_PROJECTILES];
     SlimeKing king;
@@ -280,20 +282,29 @@ static inline void EnemyGroup_Update(EnemyGroup *g, Player *p, SlimeShot *shots,
             EnemyGroup_Sweep(g, s->x, s->y, s->vx, s->vy, fminf(dt, s->lifetime), 0, 2, s->damage))
             s->active = false;
     }
+    float shotStart[SLIME_SHOT_CAPACITY][2];
+    bool leavesBlood[SLIME_SHOT_CAPACITY];
+    for(int i=0;i<SLIME_SHOT_CAPACITY;++i) {
+        shotStart[i][0]=shots[i].x;shotStart[i][1]=shots[i].y;
+        leavesBlood[i]=shots[i].active && !shots[i].ordinarySlime && p->hp>0;
+    }
     SlimeShots_Update(shots, p, dt);
     Coffin_UpdateDust(&g->slimeDust,p,dt);
-    for (int i = 0; i < g->slimeCount; ++i) {
-        FleshSlime *s=&g->slimes[i];
-        float x=s->x,y=s->y;
-        FleshSlime_Update(s,p,shots,dt);
-        if(!s->ordinarySlime && s->hp>0) {
-            s->dustDistance+=hypotf(s->x-x,s->y-y);
-            if(s->dustDistance>=FLESH_SLIME_DUST_SPACING) {
-                s->dustDistance=fmodf(s->dustDistance,FLESH_SLIME_DUST_SPACING);
-                Coffin_AddDust(&g->slimeDust,s->x+ACTOR_HALF_SIZE,s->y+ACTOR_HALF_SIZE);
-            }
+    for(int i=0;i<SLIME_SHOT_CAPACITY;++i) if(leavesBlood[i]) {
+        SlimeShot *shot=&shots[i];
+        float dx=shot->x-shotStart[i][0],dy=shot->y-shotStart[i][1];
+        float distance=hypotf(dx,dy);
+        // Evenly space patches along the traveled segment, including long frames.
+        float next=FLESH_SLIME_DUST_SPACING-shot->dustDistance;
+        for(float along=next;distance>0 && along<=distance;along+=FLESH_SLIME_DUST_SPACING) {
+            float x=shotStart[i][0]+dx*along/distance,y=shotStart[i][1]+dy*along/distance;
+            if(x>=0 && x<=GAME_WIDTH && y>=0 && y<=GAME_HEIGHT)
+                Coffin_AddDust(&g->slimeDust,x,y);
         }
+        shot->dustDistance=fmodf(shot->dustDistance+distance,FLESH_SLIME_DUST_SPACING);
     }
+    for (int i = 0; i < g->slimeCount; ++i)
+        FleshSlime_Update(&g->slimes[i],p,shots,dt);
     for (int i = 0; i < g->eyeCount; ++i) EyeParasite_Update(&g->eyes[i], p, dt);
     if (p->hp > 0 && dt > 0) EnemyGroup_Separate(g, dt);
     King_Update(&g->king, p, dt);

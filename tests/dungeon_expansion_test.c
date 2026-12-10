@@ -46,8 +46,18 @@ int main(void) {
     EnemyGroup_InitCounts(&g,0,1,0);p.x=20;p.y=100;
     for(int i=0;i<100;++i) EnemyGroup_Update(&g,&p,shots,0.01f);
     int dust=0;for(int i=0;i<COFFIN_DUST_CAPACITY;++i)dust+=g.slimeDust.dust[i].life>0;
-    assert(dust>0);
+    assert(dust==0); // Walking alone no longer creates blood.
+    shots[0]=(SlimeShot){.active=true,.x=100,.y=150,.vx=50,.lifetime=5};
+    EnemyGroup_Update(&g,&p,shots,0.5f);
+    dust=0;
+    for(int i=0;i<COFFIN_DUST_CAPACITY;++i) if(g.slimeDust.dust[i].life>0) {
+        ++dust;assert(fabsf(g.slimeDust.dust[i].y-150)<0.001f);
+        assert(g.slimeDust.dust[i].x>=112 && g.slimeDust.dust[i].x<=124);
+    }
+    assert(dust==2);
+    memset(shots,0,sizeof(shots));
     EnemyGroup_InitCounts(&g,0,1,0);g.slimes[0].ordinarySlime=true;
+    shots[0]=(SlimeShot){.active=true,.ordinarySlime=true,.x=100,.y=150,.vx=50,.lifetime=5};
     for(int i=0;i<100;++i) EnemyGroup_Update(&g,&p,shots,0.01f);
     for(int i=0;i<COFFIN_DUST_CAPACITY;++i)assert(g.slimeDust.dust[i].life==0);
     Stage_Load(STAGE_COFFIN_ROOM,&p,&g,arrows,shots,&effect);

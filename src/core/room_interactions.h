@@ -77,6 +77,8 @@ static inline void Stage_Respawn(StageProgress *s, Player *p, EnemyGroup *enemie
     }
     Player previous = *p;
     Player_Init(p);
+    p->progression = previous.progression;
+    p->staminaRegen = previous.staminaRegen;
     p->enchantBlade = previous.enchantBlade;
     p->maxHP = previous.maxHP; p->hp = p->maxHP;
     p->maxStamina = previous.maxStamina; p->stamina = p->maxStamina;

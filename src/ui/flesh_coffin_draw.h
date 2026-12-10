@@ -7,7 +7,7 @@
 #include "assets/sprites/projectiles/mini_blood_spellblade.h"
 #include "assets/sprites/projectiles/blood_dust.h"
 #include "src/effects/melee_slash.h"
-#include "assets/sprites/effects/charge-slash.h"
+#include "assets/sprites/effects/blood-slash.h"
 
 // Screen-space attack direction from the boss toward its target:
 // down/right = swordFront; left/up = swordBack.
@@ -151,13 +151,13 @@ static inline void Coffin_Draw(SDL_Renderer *r,const FleshCoffin *c) {
         float hitTime=Coffin_SlashHitTime(c);
         bool charged=c->state==FC_CHARGED_SLASH;
         int frame=MeleeSlash_Frame(c->timer-hitTime+MELEE_ACTOR_FRAME_TIME*MELEE_HIT_FRAME,
-            charged?fire_slash_frames_duration_ms:monster_slash_frames_duration_ms,
-            charged?FIRE_SLASH_FRAMES_COUNT:MONSTER_SLASH_FRAMES_COUNT);
+            blood_slash_frames_duration_ms,
+            BLOOD_SLASH_FRAMES_COUNT);
         if(frame>=0) MeleeSlash_Draw(r,c->x-ACTOR_HALF_SIZE,c->y-ACTOR_HALF_SIZE,c->direction,
-            charged?fire_slash_frames[frame]:monster_slash_frames[frame],
-            charged?FIRE_SLASH_WIDTH:MONSTER_SLASH_WIDTH,charged?FIRE_SLASH_HEIGHT:MONSTER_SLASH_HEIGHT,
-            (charged?COFFIN_CHARGED_REACH*CHARGE_SLASH_VISUAL_SCALE:COFFIN_SLASH_REACH)/(charged?FIRE_SLASH_WIDTH:MONSTER_SLASH_WIDTH),
-            (charged?COFFIN_CHARGED_WIDTH*CHARGE_SLASH_VISUAL_SCALE:COFFIN_SLASH_WIDTH)/(charged?FIRE_SLASH_HEIGHT:MONSTER_SLASH_HEIGHT),
+            blood_slash_frames[frame],
+            BLOOD_SLASH_WIDTH,BLOOD_SLASH_HEIGHT,
+            (charged?COFFIN_CHARGED_REACH*CHARGE_SLASH_VISUAL_SCALE:COFFIN_SLASH_REACH)/(BLOOD_SLASH_WIDTH),
+            (charged?COFFIN_CHARGED_WIDTH*CHARGE_SLASH_VISUAL_SCALE:COFFIN_SLASH_WIDTH)/(BLOOD_SLASH_HEIGHT),
             (charged?COFFIN_CHARGED_REACH:COFFIN_SLASH_REACH)/2);
     }
     if(c->phase==2 && c->state==FC_EYE) {

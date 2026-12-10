@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <SDL3/SDL.h>
 #include "src/core/game_config.h"
+#include "src/player/progression_config.h"
 #include "src/effects/melee_timing.h"
 
 #define PLAYER_START_X 100.0f
@@ -91,6 +92,8 @@ typedef struct
     int arrowDamage;
     float stamina;
     float maxStamina;
+    float staminaRegen;
+    PlayerProgression progression;
     bool isSprinting;
     bool walkOnly;
     unsigned int moveWasDown;
@@ -187,6 +190,10 @@ static inline void Player_Init(Player *player)
         .maxHP = PLAYER_MAX_HP,
         .stamina = PLAYER_MAX_STAMINA,
         .maxStamina = PLAYER_MAX_STAMINA,
+        .staminaRegen = PLAYER_STAMINA_REGEN,
+        .progression = {.baseHP=PLAYER_MAX_HP, .baseAttack=PLAYER_ATTACK_DAMAGE,
+            .baseArrow=PLAYER_ARROW_DAMAGE, .baseStamina=PLAYER_MAX_STAMINA,
+            .baseRegen=PLAYER_STAMINA_REGEN, .baseBowCooldown=PLAYER_SHOOT_COOLDOWN},
         .attackDamage = PLAYER_ATTACK_DAMAGE,
         .arrowDamage = PLAYER_ARROW_DAMAGE,
         .arrowSpeed = PLAYER_ARROW_SPEED,

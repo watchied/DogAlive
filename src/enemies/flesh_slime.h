@@ -15,13 +15,15 @@
 #define SLIME_SHOT_CAPACITY (16 * ENEMY_TYPE_CAPACITY)
 #define SLIME_PROJECTILE_SPEED 50.0f // World pixels per second.
 #define FLESH_SLIME_PREFERRED_DISTANCE 100.0f
-// Ordinary slime: retreat only up close, circle within this band, approach beyond it.
-#define SLIME_RETREAT_DISTANCE 48.0f
+// Ordinary slime: retreat only up close, hold position within this band, approach beyond it.
+#define SLIME_RETREAT_DISTANCE 28.0f
 #define SLIME_APPROACH_DISTANCE 72.0f
-#define SLIME_STRAFE_SPEED_SCALE 0.65f
+// The exported walk tag ends with a fully transparent frame; exclude it from the live loop.
+#define SLIME_WALK_VISIBLE_FRAME_COUNT (SLIME_SLIME_WALK_COUNT - 1)
 
 typedef struct {
     float x, y, vx, vy, lifetime;
+    float dustDistance; // Distance since the last projectile blood patch.
     int damage;
     bool active;
     bool reflected;
@@ -44,8 +46,6 @@ typedef struct
     float hitFlashTimer;
     bool deathFinished;
     bool ordinarySlime;
-    float dustDistance;
-    float strafeDirection;
     int frame;
     int attackDamage;
     int hp;
@@ -61,7 +61,6 @@ static inline void FleshSlime_Init(FleshSlime *f, float x, float y)
         .x = x,
         .y = y,
         .speed = 65.0f / 3.0f,
-        .strafeDirection = ((int)(x+y)&1)?1.0f:-1.0f,
         .direction = PLAYER_LEFT,
         .state = FLEASH_SLIME_WALK,
         .attackDamage = 20,
@@ -94,6 +93,7 @@ static inline void SlimeShots_Update(SlimeShot *shots, Player *p, float dt)
         if (!s->reflected && SDL_GetRectAndLineIntersectionFloat(&body, &x1, &y1, &x2, &y2)) {
             Enemy_HurtPlayer(p, s->damage, s->x, s->y);
             s->active = false;
+            nx=x1;ny=y1; // Stop the trail at the actual player impact.
         }
         s->x = nx; s->y = ny; s->lifetime -= dt;
         if (s->lifetime <= 0) s->active = false;
@@ -149,15 +149,9 @@ static inline void FleshSlime_Update(FleshSlime *f, Player *p, SlimeShot *shots,
             distance>SLIME_APPROACH_DISTANCE?1.0f:0.0f;
         float step=f->speed*dt;
         if(radial!=0) step=fminf(step,radial<0?SLIME_RETREAT_DISTANCE-distance:distance-SLIME_APPROACH_DISTANCE);
-        // Rotate around the player without gradually drifting away from the firing range.
-        float radius=distance-radial*step;
-        float angle=f->strafeDirection*f->speed*SLIME_STRAFE_SPEED_SCALE*dt/fmaxf(radius,1.0f);
-        float nx=p->x-radius*(ux*cosf(angle)-uy*sinf(angle));
-        float ny=p->y-radius*(ux*sinf(angle)+uy*cosf(angle));
-        if(nx<0 || nx>GAME_WIDTH-ACTOR_SIZE || ny<0 || ny>GAME_HEIGHT-ACTOR_SIZE)
-            f->strafeDirection=-f->strafeDirection;
-        f->x=fmaxf(0,fminf(GAME_WIDTH-ACTOR_SIZE,nx));
-        f->y=fmaxf(0,fminf(GAME_HEIGHT-ACTOR_SIZE,ny));
+        // No orbiting: stop within the comfortable firing band.
+        f->x=fmaxf(0,fminf(GAME_WIDTH-ACTOR_SIZE,f->x+ux*radial*step));
+        f->y=fmaxf(0,fminf(GAME_HEIGHT-ACTOR_SIZE,f->y+uy*radial*step));
     } else if (!f->ordinarySlime && distance > 0.001f && fabsf(distance - FLESH_SLIME_PREFERRED_DISTANCE) > 5) {
         float sign = distance > FLESH_SLIME_PREFERRED_DISTANCE ? 1.0f : -1.0f;
         float step = fminf(f->speed * dt, fabsf(distance - FLESH_SLIME_PREFERRED_DISTANCE));
@@ -165,7 +159,7 @@ static inline void FleshSlime_Update(FleshSlime *f, Player *p, SlimeShot *shots,
         f->y = fmaxf(0, fminf(GAME_HEIGHT - ACTOR_SIZE, f->y + dy / distance * step * sign));
     }
     f->timer += dt;
-    f->frame = (int)(f->timer / 0.1f) % (f->ordinarySlime?SLIME_SLIME_WALK_COUNT:FLESH_SLIME_RANGE_ENEMY_WALK_COUNT);
+    f->frame = (int)(f->timer / 0.1f) % (f->ordinarySlime?SLIME_WALK_VISIBLE_FRAME_COUNT:FLESH_SLIME_RANGE_ENEMY_WALK_COUNT);
     if (f->timer >= FLEASH_SLIME_ATTACK_COOLDOWN) {
         f->state = FLEASH_SLIME_ATTACK; f->timer = 0; f->frame = 0; f->hasHit = false;
     }

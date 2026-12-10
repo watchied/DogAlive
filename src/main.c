@@ -23,6 +23,8 @@
 #include "src/ui/room_objects_draw.h"
 #include "src/story/story.h"
 #include "src/audio/game_sfx_events.h"
+#include "src/combat/soul_rewards.h"
+#include "src/ui/level_ui.h"
 
 typedef enum {
     GAME_MENU,      // หน้าก่อนเริ่มเกม
@@ -32,13 +34,15 @@ typedef enum {
     GAME_OVER      // ผู้เล่นตาย
 } GameState;
 
+#define MENU_SLIDE_TIME 0.8f // Seconds for the start screen to slide upward.
+
 // Placeholder UI: replace this function with your own menu/pause/game-over art.
-static void Draw_GameUI(SDL_Renderer *renderer, GameState state)
+static void Draw_GameUI(SDL_Renderer *renderer, GameState state, float offsetY)
 {
     if (state == GAME_PLAYING) return;
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, state == GAME_MENU ? 255 : 190);
-    SDL_FRect screen = {0, 0, GAME_WIDTH, GAME_HEIGHT};
+    SDL_FRect screen = {0, offsetY, GAME_WIDTH, GAME_HEIGHT};
     SDL_RenderFillRect(renderer, &screen);
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
@@ -46,15 +50,15 @@ static void Draw_GameUI(SDL_Renderer *renderer, GameState state)
                         state == GAME_PAUSED ? "PAUSED" : state == GAME_VICTORY ? "DUNGEON CLEARED" : "GAME OVER";
     const char *action = state == GAME_MENU ? "Enter: Start" :
                          state == GAME_PAUSED ? "Esc: Resume" : state == GAME_OVER ? "Enter: Respawn" : "R: Restart";
-    SDL_RenderDebugText(renderer, (GAME_WIDTH - strlen(title) * 8.0f) / 2, 88, title);
-    SDL_RenderDebugText(renderer, (GAME_WIDTH - strlen(action) * 8.0f) / 2, 112, action);
+    SDL_RenderDebugText(renderer, (GAME_WIDTH - strlen(title) * 8.0f) / 2, 88 + offsetY, title);
+    SDL_RenderDebugText(renderer, (GAME_WIDTH - strlen(action) * 8.0f) / 2, 112 + offsetY, action);
     if (state == GAME_MENU) {
-        SDL_RenderDebugText(renderer, 32, 200, "CHECKPOINTS - CLEAR TO EXIT");
-        SDL_RenderDebugText(renderer, 48, 144, "WASD / Arrows: Move");
-        SDL_RenderDebugText(renderer, 16, 160, "Space: Interact/Slash  J: Shoot");
-        SDL_RenderDebugText(renderer, 16, 176, "Tap J:Shot  Hold J:Arrow type");
+        SDL_RenderDebugText(renderer, 32, 200 + offsetY, "CHECKPOINTS - CLEAR TO EXIT");
+        SDL_RenderDebugText(renderer, 48, 144 + offsetY, "WASD / Arrows: Move");
+        SDL_RenderDebugText(renderer, 16, 160 + offsetY, "Space: Interact/Slash  J: Shoot");
+        SDL_RenderDebugText(renderer, 16, 176 + offsetY, "Tap J:Shot  Hold J:Arrow type");
     } else {
-        SDL_RenderDebugText(renderer, 104, 136, "M: Main menu");
+        SDL_RenderDebugText(renderer, 104, 136 + offsetY, "M: Main menu");
     }
 }
 
@@ -248,9 +252,12 @@ int main(void)
     EnemyGroup enemies;
     StageProgress stage;
     BowInput bowInput = {0};
+    LevelMenu levelMenu = {0};
     SlimeShot slimeShots[SLIME_SHOT_CAPACITY] = {0};
     Reset_Game(&stage, &player, &enemies, projectiles, slimeShots, &runningEffect);
     GameState gameState = GAME_MENU;
+    bool menuSliding=false;
+    float menuSlideTimer=0;
     BossMusic bossMusic={0};
     EndingMusic endingMusic={0};
     SlashSfx slashSfx={0};
@@ -292,13 +299,48 @@ int main(void)
                 shootRequested = false;
             }
             if (event.type == SDL_EVENT_KEY_UP && event.key.scancode == SDL_SCANCODE_J &&
-                gameState == GAME_PLAYING && player.hp > 0) {
+                gameState == GAME_PLAYING && !levelMenu.open && player.hp > 0) {
                 uint64_t time = event.key.timestamp ? event.key.timestamp / 1000000 : SDL_GetTicks();
                 shootRequested |= BowInput_Release(&bowInput, &player, time);
             }
             if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat)
             {
                 SDL_Scancode key = event.key.scancode;
+                if(menuSliding) continue;
+                /* A+B (Space+J on PC) is reserved for the paused boss shortcut. */
+                const bool *held = SDL_GetKeyboardState(NULL);
+                if (gameState == GAME_PAUSED && player.hp > 0 &&
+                    (key == SDL_SCANCODE_SPACE || key == SDL_SCANCODE_J) &&
+                    held[SDL_SCANCODE_SPACE] && held[SDL_SCANCODE_J]) {
+                    stage.saved[stage.index] = enemies;
+                    stage.visited[stage.index] = true;
+                    stage.index = STAGE_FINAL_ROOM;
+                    stage.completed = false; stage.returningHome = false;
+                    story = (Story){0}; levelMenu.open = false;
+                    Stage_Load(stage.index, &player, &enemies, projectiles, slimeShots, &runningEffect);
+                    player.walkOnly = false;
+                    player.attackWasDown = true;
+                    bowInput = (BowInput){0}; shootRequested = false;
+                    menuSliding = false; menuSlideTimer = 0;
+                    gameState = GAME_PLAYING; deltaTime = 0;
+                    continue;
+                }
+
+                if(levelMenu.open) {
+                    LevelMenu_Key(&levelMenu,&player,key);
+                    bowInput=(BowInput){0};shootRequested=false;deltaTime=0;
+                    continue;
+                }
+                if(gameState==GAME_PLAYING && story.mode==STORY_NORMAL && key==SDL_SCANCODE_SPACE &&
+                    Room_Interact(&stage,&player)) {
+                    player.attackWasDown=true;
+                    const RoomDefinition *room=&roomDefinitions[stage.index];
+                    if(room->checkpoint && Room_Near(&player,room->checkpointX,room->checkpointY)) {
+                        LevelMenu_Open(&levelMenu,&player);
+                        bowInput=(BowInput){0};shootRequested=false;
+                    }
+                    continue;
+                }
                 if(gameState==GAME_PLAYING && story.mode==STORY_NORMAL && !story.helper && player.hp>0 && key>=SDL_SCANCODE_1 && key<=SDL_SCANCODE_0) {
                     int target=key==SDL_SCANCODE_0?9:key-SDL_SCANCODE_1;
                     stage.saved[stage.index]=enemies;stage.visited[stage.index]=true;
@@ -317,8 +359,10 @@ int main(void)
                     gameState = GAME_PLAYING; deltaTime = 0;
                 } else if ((gameState == GAME_MENU && key == SDL_SCANCODE_RETURN) ||
                     (gameState != GAME_MENU && key == SDL_SCANCODE_R)) {
+                    menuSliding=gameState==GAME_MENU;menuSlideTimer=0;
                     story=(Story){0};
                     Reset_Game(&stage, &player, &enemies, projectiles, slimeShots, &runningEffect);
+                    Story_BeginOpening(&story,&player);
                     bowInput = (BowInput){0}; shootRequested = false;
                     gameState = GAME_PLAYING;
                     deltaTime = 0;
@@ -337,12 +381,16 @@ int main(void)
             }
         }
 
+        if(menuSliding) {
+            menuSlideTimer=fminf(MENU_SLIDE_TIME,menuSlideTimer+deltaTime);
+            if(menuSlideTimer>=MENU_SLIDE_TIME) { menuSliding=false;deltaTime=0; }
+        }
         const bool *keyboardState = SDL_GetKeyboardState(NULL);
-        if (gameState != GAME_PLAYING || story.mode!=STORY_NORMAL || player.hp <= 0 || !(SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS)) {
+        if (levelMenu.open || gameState != GAME_PLAYING || story.mode!=STORY_NORMAL || player.hp <= 0 || !(SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS)) {
             bowInput = (BowInput){0}; shootRequested = false;
         } else BowInput_Update(&bowInput, &player, SDL_GetTicks());
 
-        if(gameState==GAME_PLAYING) {
+        if(gameState==GAME_PLAYING && !levelMenu.open && !menuSliding) {
             Story_Update(&story,&stage,&player,&enemies,keyboardState,deltaTime);
             if(Story_Locked(&story)) {
                 shootRequested=false;bowInput=(BowInput){0};
@@ -351,7 +399,7 @@ int main(void)
             }
         }
         // Freeze all simulation timers and actors while a menu is open.
-        if (gameState == GAME_PLAYING && !Story_Locked(&story)) {
+        if (gameState == GAME_PLAYING && !levelMenu.open && !menuSliding && !Story_Locked(&story)) {
             player.collisionGraceTimer = fmaxf(0.0f, player.collisionGraceTimer - deltaTime);
             player.invincibilityTimer = fmaxf(0.0f, player.invincibilityTimer - deltaTime);
             player.hitFlashTimer = fmaxf(0.0f, player.hitFlashTimer - deltaTime);
@@ -359,8 +407,6 @@ int main(void)
             Room_Update(&stage, &player, deltaTime);
             if (player.hp > 0)
             {
-                if (keyboardState[SDL_SCANCODE_SPACE] && !player.attackWasDown && Room_Interact(&stage, &player))
-                    player.attackWasDown = true; // Consume this press; holding Space cannot also slash.
                 float oldX = player.x, oldY = player.y;
                 bool walkKeys[SDL_SCANCODE_COUNT];
                 const bool *movementKeys=keyboardState;
@@ -406,6 +452,7 @@ int main(void)
             }
             RunningEffect_Update(&runningEffect, &player, deltaTime);
             Story_DogCollision(&story,&stage,&player,&enemies);
+            Souls_Collect(&player,&enemies,stage.index);
             int previousStage = stage.index;
             Stage_Update(&stage, &player, &enemies, projectiles, slimeShots, &runningEffect);
             if (stage.index != previousStage) bowInput = (BowInput){0};
@@ -415,7 +462,7 @@ int main(void)
         bool coffinEncounter=(gameState==GAME_PLAYING || gameState==GAME_PAUSED) &&
             stage.index==STAGE_COFFIN_ROOM && player.hp>0 && enemies.coffin.active &&
             enemies.coffin.state!=FC_DORMANT && enemies.coffin.state!=FC_DEATH && enemies.coffin.state!=FC_DEAD;
-        BossMusic_Update(&bossMusic,coffinEncounter,gameState==GAME_PAUSED);
+        BossMusic_Update(&bossMusic,coffinEncounter,gameState==GAME_PAUSED || levelMenu.open);
         if(story.endingRestart) { EndingMusic_Update(&endingMusic,false,false);story.endingRestart=false; }
         bool endingPlaying=(story.mode==STORY_SLIDES || story.mode==STORY_WHITE) &&
             (gameState==GAME_PLAYING || gameState==GAME_PAUSED);
@@ -423,7 +470,7 @@ int main(void)
         GameSfxSnapshot soundState=GameSfx_Capture(gameState,&stage,&story,&player,
                                                    &enemies,projectiles,slimeShots);
         GameSfx_Observe(&gameSfx,&soundState,deltaTime);
-        SlashSfx_Update(&slashSfx, &player, gameState==GAME_PLAYING && !Story_Locked(&story));
+        SlashSfx_Update(&slashSfx, &player, gameState==GAME_PLAYING && !levelMenu.open && !Story_Locked(&story));
         SDL_SetWindowTitle(window, gameState == GAME_MENU ? "Dog Alive | Enter: Start" :
             gameState == GAME_PAUSED ? "Paused | Esc: Resume | R: Restart | M: Main menu" :
             gameState == GAME_VICTORY ? "Dungeon cleared | R: Restart | M: Main menu" :
@@ -595,13 +642,22 @@ int main(void)
                 MeleeSlash_Ghoul(renderer, &enemies.ghouls[i]);
             Draw_ArrowEffects(renderer, &enemies);
 
-            if(story.mode!=STORY_RESCUE && story.mode!=STORY_EXIT_WALK) HUD_Draw(renderer, &player);
+            if(story.mode!=STORY_RESCUE && story.mode!=STORY_EXIT_WALK && !Story_Opening(&story)) {
+                HUD_Draw(renderer, &player);
+                LevelHUD_Draw(renderer,&player);
+            }
         }
         if(gameState!=GAME_MENU) {
             Story_Draw(&story,&storyArt,renderer,&player);
             if(story.mode==STORY_RESCUE) ParryEffect_Draw(renderer,&player);
         }
-        Draw_GameUI(renderer, gameState);
+        Draw_GameUI(renderer, gameState, 0);
+        if(menuSliding) {
+            float progress=menuSlideTimer/MENU_SLIDE_TIME;
+            float eased=progress*progress*(3-2*progress);
+            Draw_GameUI(renderer,GAME_MENU,-GAME_HEIGHT*eased);
+        }
+        if(levelMenu.open) LevelMenu_Draw(renderer,&levelMenu,&player);
 
         SDL_RenderPresent(renderer);
         SDL_Delay(16);

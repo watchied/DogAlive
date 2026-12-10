@@ -21,7 +21,7 @@ static const StageDefinition stageDefinitions[STAGE_COUNT] = {
     {STAGE_TOP},{STAGE_RIGHT},{STAGE_BOTTOM},{STAGE_RIGHT},{STAGE_RIGHT},{STAGE_TOP}
 };
 #include "src/core/enemy_layouts.h"
-static inline bool Stage_IsDirt(int index) { return index==1 || index==2 || index==STAGE_BOSS_ROOM || index==STAGE_REWARD_ROOM; }
+static inline bool Stage_IsDirt(int index) { return index==STAGE_START_ROOM || index==1 || index==2 || index==STAGE_BOSS_ROOM || index==STAGE_REWARD_ROOM; }
 
 #include "src/core/room_layouts.h"
 
@@ -130,8 +130,8 @@ static inline void Stage_Load(int index, Player *p, EnemyGroup *enemies,
     memset(p->tapRemaining, 0, sizeof(p->tapRemaining));
 }
 static inline void Stage_BlockEnemyBody(const RoomDefinition *room,float *x,float *y,SDL_FRect body) {
-    for(int i=0;i<room->objectCount;++i) {
-        SDL_FRect b=Room_MapObjectBody(&room->objects[i]);
+    for(int i=0;i<room->objectCount+(room->checkpoint?1:0);++i) {
+        SDL_FRect b=i<room->objectCount?Room_MapObjectBody(&room->objects[i]):Room_CheckpointBody(room);
         if(b.w<=0 || b.h<=0) continue;
         float dx=body.x+body.w/2-b.x-b.w/2,dy=body.y+body.h/2-b.y-b.h/2;
         float ox=(body.w+b.w)/2-fabsf(dx),oy=(body.h+b.h)/2-fabsf(dy);

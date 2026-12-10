@@ -1,0 +1,560 @@
+[
+  {
+    "id": 0,
+    "name": "SFX_STEP",
+    "source": "original synthesized fallback",
+    "bytes": 9202
+  },
+  {
+    "id": 1,
+    "name": "SFX_RUN_STEP",
+    "source": "original synthesized fallback",
+    "bytes": 7012
+  },
+  {
+    "id": 2,
+    "name": "SFX_DUNGEON_STEP_1",
+    "source": "assets/sfx/dungeon_step_1.wav",
+    "bytes": 18410
+  },
+  {
+    "id": 3,
+    "name": "SFX_DUNGEON_STEP_2",
+    "source": "assets/sfx/dungeon_step_2.wav",
+    "bytes": 18410
+  },
+  {
+    "id": 4,
+    "name": "SFX_DUNGEON_STEP_3",
+    "source": "assets/sfx/dungeon_step_3.wav",
+    "bytes": 18410
+  },
+  {
+    "id": 5,
+    "name": "SFX_CHARGE_START",
+    "source": "original synthesized fallback",
+    "bytes": 63116
+  },
+  {
+    "id": 6,
+    "name": "SFX_CHARGE_READY",
+    "source": "original synthesized fallback",
+    "bytes": 29804
+  },
+  {
+    "id": 7,
+    "name": "SFX_SWORD_HIT",
+    "source": "original synthesized fallback",
+    "bytes": 28050
+  },
+  {
+    "id": 8,
+    "name": "SFX_SWORD_BLOCK",
+    "source": "assets/sfx/coffin/sword_block.wav",
+    "bytes": 52364
+  },
+  {
+    "id": 9,
+    "name": "SFX_REFLECT",
+    "source": "original synthesized fallback",
+    "bytes": 28050
+  },
+  {
+    "id": 10,
+    "name": "SFX_PLAYER_HURT",
+    "source": "original synthesized fallback",
+    "bytes": 25420
+  },
+  {
+    "id": 11,
+    "name": "SFX_LOW_HEALTH",
+    "source": "original synthesized fallback",
+    "bytes": 35064
+  },
+  {
+    "id": 12,
+    "name": "SFX_PLAYER_DEATH",
+    "source": "original synthesized fallback",
+    "bytes": 63116
+  },
+  {
+    "id": 13,
+    "name": "SFX_RESPAWN",
+    "source": "original synthesized fallback",
+    "bytes": 63116
+  },
+  {
+    "id": 14,
+    "name": "SFX_BOW_DRAW",
+    "source": "original synthesized fallback",
+    "bytes": 26298
+  },
+  {
+    "id": 15,
+    "name": "SFX_BOW_RELEASE",
+    "source": "original synthesized fallback",
+    "bytes": 15778
+  },
+  {
+    "id": 16,
+    "name": "SFX_ARROW_HIT",
+    "source": "original synthesized fallback",
+    "bytes": 15778
+  },
+  {
+    "id": 17,
+    "name": "SFX_FIRE_IGNITE",
+    "source": "original synthesized fallback",
+    "bytes": 30680
+  },
+  {
+    "id": 18,
+    "name": "SFX_FIRE_HIT",
+    "source": "original synthesized fallback",
+    "bytes": 30680
+  },
+  {
+    "id": 19,
+    "name": "SFX_EXPLOSIVE_HIT",
+    "source": "original synthesized fallback",
+    "bytes": 28050
+  },
+  {
+    "id": 20,
+    "name": "SFX_EXPLOSION",
+    "source": "original synthesized fallback",
+    "bytes": 59610
+  },
+  {
+    "id": 21,
+    "name": "SFX_ITEM_SELECT",
+    "source": "original synthesized fallback",
+    "bytes": 14902
+  },
+  {
+    "id": 22,
+    "name": "SFX_POTION_DRINK",
+    "source": "original synthesized fallback",
+    "bytes": 24544
+  },
+  {
+    "id": 23,
+    "name": "SFX_POTION_HEAL",
+    "source": "original synthesized fallback",
+    "bytes": 28928
+  },
+  {
+    "id": 24,
+    "name": "SFX_ENEMY_SWING",
+    "source": "original synthesized fallback",
+    "bytes": 31558
+  },
+  {
+    "id": 25,
+    "name": "SFX_ENEMY_HURT",
+    "source": "original synthesized fallback",
+    "bytes": 25420
+  },
+  {
+    "id": 26,
+    "name": "SFX_ENEMY_DEATH",
+    "source": "original synthesized fallback",
+    "bytes": 63116
+  },
+  {
+    "id": 27,
+    "name": "SFX_SLIME_SHOT",
+    "source": "original synthesized fallback",
+    "bytes": 21038
+  },
+  {
+    "id": 28,
+    "name": "SFX_SLIME_HURT",
+    "source": "original synthesized fallback",
+    "bytes": 25420
+  },
+  {
+    "id": 29,
+    "name": "SFX_SLIME_DEATH",
+    "source": "original synthesized fallback",
+    "bytes": 25420
+  },
+  {
+    "id": 30,
+    "name": "SFX_EYE_WARNING",
+    "source": "original synthesized fallback",
+    "bytes": 48214
+  },
+  {
+    "id": 31,
+    "name": "SFX_EYE_BLAST",
+    "source": "original synthesized fallback",
+    "bytes": 43830
+  },
+  {
+    "id": 32,
+    "name": "SFX_EYE_DEATH",
+    "source": "original synthesized fallback",
+    "bytes": 25420
+  },
+  {
+    "id": 33,
+    "name": "SFX_CHECKPOINT",
+    "source": "original synthesized fallback",
+    "bytes": 63116
+  },
+  {
+    "id": 34,
+    "name": "SFX_CHEST_OPEN",
+    "source": "assets/sfx/chest_open.wav",
+    "bytes": 71532
+  },
+  {
+    "id": 35,
+    "name": "SFX_PICKUP",
+    "source": "original synthesized fallback",
+    "bytes": 28928
+  },
+  {
+    "id": 36,
+    "name": "SFX_ENCHANT",
+    "source": "original synthesized fallback",
+    "bytes": 63116
+  },
+  {
+    "id": 37,
+    "name": "SFX_TRAP_WARNING",
+    "source": "original synthesized fallback",
+    "bytes": 48214
+  },
+  {
+    "id": 38,
+    "name": "SFX_TRAP_BLAST",
+    "source": "original synthesized fallback",
+    "bytes": 59610
+  },
+  {
+    "id": 39,
+    "name": "SFX_DOOR",
+    "source": "original synthesized fallback",
+    "bytes": 45584
+  },
+  {
+    "id": 40,
+    "name": "SFX_ENTRANCE",
+    "source": "original synthesized fallback",
+    "bytes": 63116
+  },
+  {
+    "id": 41,
+    "name": "SFX_KING_INTRO",
+    "source": "assets/sfx/slime_king/intro.wav",
+    "bytes": 148058
+  },
+  {
+    "id": 42,
+    "name": "SFX_KING_HURT",
+    "source": "assets/sfx/slime_king/hurt.wav",
+    "bytes": 43848
+  },
+  {
+    "id": 43,
+    "name": "SFX_BUBBLE_LAUNCH",
+    "source": "assets/sfx/slime_king/bubble_launch.wav",
+    "bytes": 49658
+  },
+  {
+    "id": 44,
+    "name": "SFX_BUBBLE_BOUNCE",
+    "source": "assets/sfx/slime_king/bubble_bounce.wav",
+    "bytes": 29966
+  },
+  {
+    "id": 45,
+    "name": "SFX_BUBBLE_POP",
+    "source": "assets/sfx/slime_king/bubble_pop.wav",
+    "bytes": 34214
+  },
+  {
+    "id": 46,
+    "name": "SFX_DASH_WARNING",
+    "source": "assets/sfx/slime_king/dash_warning.wav",
+    "bytes": 72796
+  },
+  {
+    "id": 47,
+    "name": "SFX_DASH",
+    "source": "assets/sfx/slime_king/dash.wav",
+    "bytes": 63962
+  },
+  {
+    "id": 48,
+    "name": "SFX_BURROW",
+    "source": "assets/sfx/slime_king/burrow.wav",
+    "bytes": 88068
+  },
+  {
+    "id": 49,
+    "name": "SFX_SLAM_WARNING",
+    "source": "assets/sfx/slime_king/slam_warning.wav",
+    "bytes": 68598
+  },
+  {
+    "id": 50,
+    "name": "SFX_SLAM",
+    "source": "assets/sfx/slime_king/slam.wav",
+    "bytes": 74940
+  },
+  {
+    "id": 51,
+    "name": "SFX_KING_PHASE",
+    "source": "assets/sfx/slime_king/phase.wav",
+    "bytes": 197578
+  },
+  {
+    "id": 52,
+    "name": "SFX_LASER_WARNING",
+    "source": "assets/sfx/slime_king/laser_warning.wav",
+    "bytes": 62404
+  },
+  {
+    "id": 53,
+    "name": "SFX_LASER",
+    "source": "assets/sfx/slime_king/laser.wav",
+    "bytes": 30144
+  },
+  {
+    "id": 54,
+    "name": "SFX_LASER_BOUNCE",
+    "source": "assets/sfx/slime_king/laser_bounce.wav",
+    "bytes": 27320
+  },
+  {
+    "id": 55,
+    "name": "SFX_BEAM_CHARGE",
+    "source": "assets/sfx/slime_king/beam_charge.wav",
+    "bytes": 177648
+  },
+  {
+    "id": 56,
+    "name": "SFX_BEAM_FIRE",
+    "source": "assets/sfx/slime_king/beam_fire.wav",
+    "bytes": 85036
+  },
+  {
+    "id": 57,
+    "name": "SFX_BEAM_INTERRUPT",
+    "source": "assets/sfx/slime_king/beam_interrupt.wav",
+    "bytes": 57072
+  },
+  {
+    "id": 58,
+    "name": "SFX_KING_DEATH",
+    "source": "assets/sfx/slime_king/death.wav",
+    "bytes": 171188
+  },
+  {
+    "id": 59,
+    "name": "SFX_KING_NPC",
+    "source": "assets/sfx/slime_king/npc.wav",
+    "bytes": 52854
+  },
+  {
+    "id": 60,
+    "name": "SFX_COFFIN_WAKE",
+    "source": "assets/sfx/coffin/awakening.wav",
+    "bytes": 434966
+  },
+  {
+    "id": 61,
+    "name": "SFX_COFFIN_EYE",
+    "source": "assets/sfx/coffin/eye_warning.wav",
+    "bytes": 94478
+  },
+  {
+    "id": 62,
+    "name": "SFX_SWORD_RELEASE",
+    "source": "assets/sfx/coffin/sword_release.wav",
+    "bytes": 78788
+  },
+  {
+    "id": 63,
+    "name": "SFX_SWORD_RETURN",
+    "source": "assets/sfx/coffin/sword_return.wav",
+    "bytes": 80606
+  },
+  {
+    "id": 64,
+    "name": "SFX_GROUND_WAVE",
+    "source": "assets/sfx/coffin/ground_wave.wav",
+    "bytes": 60394
+  },
+  {
+    "id": 65,
+    "name": "SFX_STAB_WARNING",
+    "source": "assets/sfx/coffin/stab_warning.wav",
+    "bytes": 75508
+  },
+  {
+    "id": 66,
+    "name": "SFX_STAB",
+    "source": "assets/sfx/coffin/stab.wav",
+    "bytes": 40514
+  },
+  {
+    "id": 67,
+    "name": "SFX_WALL_BLADES",
+    "source": "assets/sfx/coffin/wall_blades.wav",
+    "bytes": 93216
+  },
+  {
+    "id": 68,
+    "name": "SFX_ORBIT",
+    "source": "assets/sfx/coffin/orbit.wav",
+    "bytes": 183800
+  },
+  {
+    "id": 69,
+    "name": "SFX_TELEPORT",
+    "source": "assets/sfx/coffin/teleport.wav",
+    "bytes": 120052
+  },
+  {
+    "id": 70,
+    "name": "SFX_COFFIN_SLAM",
+    "source": "assets/sfx/coffin/slam.wav",
+    "bytes": 131656
+  },
+  {
+    "id": 71,
+    "name": "SFX_COFFIN_DASH",
+    "source": "assets/sfx/coffin/dash.wav",
+    "bytes": 68496
+  },
+  {
+    "id": 72,
+    "name": "SFX_COFFIN_TRAIL_WARNING",
+    "source": "assets/sfx/coffin/trail_warning.wav",
+    "bytes": 172756
+  },
+  {
+    "id": 73,
+    "name": "SFX_TRAIL_STRIKE",
+    "source": "assets/sfx/coffin/trail_strike.wav",
+    "bytes": 81334
+  },
+  {
+    "id": 74,
+    "name": "SFX_COFFIN_SLASH",
+    "source": "assets/sfx/coffin/slash.wav",
+    "bytes": 62884
+  },
+  {
+    "id": 75,
+    "name": "SFX_COFFIN_CHARGE",
+    "source": "assets/sfx/coffin/charge.wav",
+    "bytes": 289286
+  },
+  {
+    "id": 76,
+    "name": "SFX_COFFIN_CHARGED_SLASH",
+    "source": "assets/sfx/coffin/charged_slash.wav",
+    "bytes": 118500
+  },
+  {
+    "id": 77,
+    "name": "SFX_SWORD_BREAK",
+    "source": "assets/sfx/coffin/sword_break.wav",
+    "bytes": 151764
+  },
+  {
+    "id": 78,
+    "name": "SFX_COFFIN_PHASE",
+    "source": "assets/sfx/coffin/phase_two.wav",
+    "bytes": 551980
+  },
+  {
+    "id": 79,
+    "name": "SFX_COFFIN_STUN",
+    "source": "assets/sfx/coffin/stun.wav",
+    "bytes": 114266
+  },
+  {
+    "id": 80,
+    "name": "SFX_COFFIN_DEATH",
+    "source": "assets/sfx/coffin/death.wav",
+    "bytes": 358538
+  },
+  {
+    "id": 81,
+    "name": "SFX_DOG_ARRIVAL",
+    "source": "original synthesized fallback",
+    "bytes": 37694
+  },
+  {
+    "id": 82,
+    "name": "SFX_DOG_PARRY",
+    "source": "original synthesized fallback",
+    "bytes": 28050
+  },
+  {
+    "id": 83,
+    "name": "SFX_DOG_ATTACK",
+    "source": "original synthesized fallback",
+    "bytes": 25420
+  },
+  {
+    "id": 84,
+    "name": "SFX_DOG_INTERACT",
+    "source": "original synthesized fallback",
+    "bytes": 24544
+  },
+  {
+    "id": 85,
+    "name": "SFX_GRAVE_INTERACT",
+    "source": "original synthesized fallback",
+    "bytes": 24544
+  },
+  {
+    "id": 86,
+    "name": "SFX_MENU_SELECT",
+    "source": "original synthesized fallback",
+    "bytes": 14902
+  },
+  {
+    "id": 87,
+    "name": "SFX_PAUSE",
+    "source": "original synthesized fallback",
+    "bytes": 14902
+  },
+  {
+    "id": 88,
+    "name": "SFX_RESUME",
+    "source": "original synthesized fallback",
+    "bytes": 14902
+  },
+  {
+    "id": 89,
+    "name": "SFX_GAME_OVER",
+    "source": "original synthesized fallback",
+    "bytes": 63116
+  },
+  {
+    "id": 90,
+    "name": "SLASH_NORMAL",
+    "source": "assets/sfx/d_minor_normal_slash.wav",
+    "bytes": 46286
+  },
+  {
+    "id": 91,
+    "name": "SLASH_CHARGED",
+    "source": "assets/sfx/sword_slash.wav",
+    "bytes": 48216
+  },
+  {
+    "id": 92,
+    "name": "SLASH_PARRY",
+    "source": "assets/sfx/parry_clash.wav",
+    "bytes": 59612
+  }
+]

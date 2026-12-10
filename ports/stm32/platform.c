@@ -11,7 +11,7 @@ static SDL_Window window;
 static bool keys[SDL_SCANCODE_COUNT];
 static bool inputReady;
 static volatile uint32_t rumbleUntil;
-void DA_Feedback(int hp,bool playing){static int previous;static bool active;if(playing&&active&&hp<previous){rumbleUntil=HAL_GetTick()+100;HAL_GPIO_WritePin(vibration_GPIO_Port,vibration_Pin,GPIO_PIN_SET);}if(!playing){rumbleUntil=0;HAL_GPIO_WritePin(vibration_GPIO_Port,vibration_Pin,GPIO_PIN_RESET);}previous=hp;active=playing;}
+void DA_Feedback(int hp,bool playing){static int previous;static bool active;if(playing&&active&&hp<previous){rumbleUntil=HAL_GetTick()+250;HAL_GPIO_WritePin(vibration_GPIO_Port,vibration_Pin,GPIO_PIN_SET);}if(!playing){rumbleUntil=0;HAL_GPIO_WritePin(vibration_GPIO_Port,vibration_Pin,GPIO_PIN_RESET);}previous=hp;active=playing;}
 volatile char dogalive_error[160];
 const uint16_t *DA_Unpack(const uint16_t*p){
  if(!p||p[0]!=0xDA7A||p[1]!=0xC0DE)return p;

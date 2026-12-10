@@ -15,6 +15,8 @@ static const RoomDefinition roomDefinitions[STAGE_COUNT] = {
     [STAGE_REWARD_ROOM] = {.checkpoint = true, .checkpointX = 160, .checkpointY = 175,
         .chestCount = 2, .chests = {{100, 95, ARROW_FIRE, false, false}, {220, 95, ARROW_NORMAL, true, false}}},
     [5] = {.chestCount = 1, .chests = {{270, 65, ARROW_NORMAL, false, true}}},
+    // Near the right exit into Flesh Coffin, offset below the doorway.
+    [STAGE_COFFIN_ROOM-1] = {.checkpoint=true, .checkpointX=270, .checkpointY=160},
     [STAGE_COFFIN_ROOM] = {.objectCount=10, .objects={
         COFFIN_PROP(0,48,28,0), COFFIN_PROP(1,104,14,0), COFFIN_PROP(2,160,28,0),
         COFFIN_PROP(3,216,28,0), COFFIN_PROP(4,272,28,0),

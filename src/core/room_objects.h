@@ -12,6 +12,9 @@
 #define CHEST_BODY_WIDTH 24.0f
 #define CHEST_BODY_HEIGHT 20.0f
 #define CHEST_BODY_OFFSET_Y 4.0f
+#define CHECKPOINT_BODY_WIDTH 18.0f
+#define CHECKPOINT_BODY_HEIGHT 14.0f
+#define CHECKPOINT_BODY_OFFSET_Y 4.0f
 typedef enum { CHEST_CLOSED, CHEST_OPENING, CHEST_OPEN, CHEST_COLLECTED } ChestState;
 typedef struct { float x, y; ArrowType arrow; bool trap; bool enchantBlade; } ChestDefinition;
 #define ROOM_MAP_OBJECT_CAPACITY 32
@@ -36,11 +39,26 @@ static inline SDL_FRect Room_ChestBody(const ChestDefinition *c)
     return (SDL_FRect){c->x - CHEST_BODY_WIDTH / 2, c->y + CHEST_BODY_OFFSET_Y - CHEST_BODY_HEIGHT / 2,
         CHEST_BODY_WIDTH, CHEST_BODY_HEIGHT};
 }
+static inline SDL_FRect Room_CheckpointBody(const RoomDefinition *room)
+{
+    return (SDL_FRect){room->checkpointX-CHECKPOINT_BODY_WIDTH/2,
+        room->checkpointY+CHECKPOINT_BODY_OFFSET_Y-CHECKPOINT_BODY_HEIGHT/2,
+        room->checkpoint?CHECKPOINT_BODY_WIDTH:0,room->checkpoint?CHECKPOINT_BODY_HEIGHT:0};
+}
+static inline int Room_SolidCount(const RoomDefinition *room) {
+    return room->chestCount+room->objectCount+(room->checkpoint?1:0);
+}
+static inline SDL_FRect Room_SolidBody(const RoomDefinition *room,int index) {
+    if(index<room->chestCount) return Room_ChestBody(&room->chests[index]);
+    index-=room->chestCount;
+    if(index<room->objectCount) return Room_MapObjectBody(&room->objects[index]);
+    return Room_CheckpointBody(room);
+}
 // Resolve overlap after knockback, spawning, or movement. Open/empty chests remain solid.
 static inline void Room_Collide(const RoomDefinition *room, Player *p)
 {
-    for (int i = 0; i < room->chestCount+room->objectCount; ++i) {
-        SDL_FRect b = i<room->chestCount?Room_ChestBody(&room->chests[i]):Room_MapObjectBody(&room->objects[i-room->chestCount]);
+    for (int i = 0; i < Room_SolidCount(room); ++i) {
+        SDL_FRect b = Room_SolidBody(room,i);
         if(b.w<=0 || b.h<=0) continue;
         float dx = p->x + ACTOR_HALF_SIZE - (b.x + b.w / 2);
         float dy = p->y + ACTOR_HALF_SIZE - (b.y + b.h / 2);
@@ -56,8 +74,8 @@ static inline void Room_BlockMovement(const RoomDefinition *room, Player *p, flo
 {
     float targetY = p->y;
     p->y = oldY;
-    for (int i = 0; i < room->chestCount+room->objectCount; ++i) {
-        SDL_FRect b = i<room->chestCount?Room_ChestBody(&room->chests[i]):Room_MapObjectBody(&room->objects[i-room->chestCount]);
+    for (int i = 0; i < Room_SolidCount(room); ++i) {
+        SDL_FRect b = Room_SolidBody(room,i);
         if(b.w<=0 || b.h<=0) continue;
         SDL_FRect body = Player_Body(p);
         if (body.y >= b.y + b.h || body.y + body.h <= b.y) continue;
@@ -65,8 +83,8 @@ static inline void Room_BlockMovement(const RoomDefinition *room, Player *p, flo
         else if (oldX + PLAYER_HITBOX_OFFSET >= b.x + b.w && body.x < b.x + b.w) p->x = b.x + b.w - PLAYER_HITBOX_OFFSET;
     }
     p->y = targetY;
-    for (int i = 0; i < room->chestCount+room->objectCount; ++i) {
-        SDL_FRect b = i<room->chestCount?Room_ChestBody(&room->chests[i]):Room_MapObjectBody(&room->objects[i-room->chestCount]);
+    for (int i = 0; i < Room_SolidCount(room); ++i) {
+        SDL_FRect b = Room_SolidBody(room,i);
         if(b.w<=0 || b.h<=0) continue;
         SDL_FRect body = Player_Body(p);
         if (body.x >= b.x + b.w || body.x + body.w <= b.x) continue;
